@@ -1,8 +1,11 @@
 @echo off
 title Weed Tracker - Preview Only (no movement)
-cd /d "C:\Users\User\Desktop\ICARUTECH PROJECTS\spup 2026\rover\python"
+cd /d "%~dp0python"
+set "PY=python"
+if exist "%~dp0.venv\Scripts\python.exe" set "PY=%~dp0.venv\Scripts\python.exe"
+if exist "%~dp0python\.venv\Scripts\python.exe" set "PY=%~dp0python\.venv\Scripts\python.exe"
 echo PREVIEW ONLY - the rover will NOT move.
 echo.
-python weed_tracker.py --dry-run --url http://192.168.254.112/stream --base-url http://192.168.254.106
+"%PY%" weed_tracker.py --dry-run --url http://192.168.254.112/stream --base-url http://192.168.254.106
 echo.
 pause

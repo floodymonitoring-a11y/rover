@@ -1,6 +1,31 @@
 HOW TO RUN THE WEED TRACKER AGAIN
 =================================
 
+INSTALL ON ANOTHER DEVICE (Windows, pip)
+----------------------------------------
+1. Install 64-bit Python 3.11 or 3.12 from python.org. During setup tick
+   "Add python.exe to PATH".
+2. Extract the rover folder, then open PowerShell inside that folder (the one
+   containing run_tracker_gui.bat).
+3. Create and activate a virtual environment in the project root:
+       py -3.12 -m venv .venv
+       .\.venv\Scripts\Activate.ps1
+   If PowerShell blocks activation, run this once in the session:
+       Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+4. Upgrade pip, then install the CPU PyTorch build first (smaller download):
+       python -m pip install --upgrade pip
+       pip install torch --index-url https://download.pytorch.org/whl/cpu
+5. Install the rest:
+       pip install -r python\requirements.txt -r python\requirements-yolo.txt
+6. Verify everything imports:
+       python -c "import cv2, numpy, requests, torch, ultralytics, serial, PyQt6; print('OK')"
+7. Run: double-click run_tracker_gui.bat
+   The .bat now works from any folder and automatically uses .venv if present.
+   Edit the IP addresses inside it if the camera/rover IPs changed.
+
+Linux / macOS: use "python3 -m venv .venv" and "source .venv/bin/activate"
+instead. GPU (NVIDIA): replace step 4 with the CUDA index from pytorch.org.
+
 EASIEST WAY (GUI WITH BUTTON)
 -----------------------------
 Double-click this file in the project folder:
