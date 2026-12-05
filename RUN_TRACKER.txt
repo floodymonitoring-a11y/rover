@@ -1,0 +1,173 @@
+HOW TO RUN THE WEED TRACKER AGAIN
+=================================
+
+EASIEST WAY (GUI WITH BUTTON)
+-----------------------------
+Double-click this file in the project folder:
+
+    run_tracker_gui.bat
+
+A PyQt6 window opens with the live camera, a status line, a log, and buttons.
+On startup the rover SPINS IN PLACE (both wheels opposite, command L) until it
+sees a weed. Then it
+centers, drives forward, stops when very near, sprays 3 s, backs up 1.5 s,
+turns left 1.5 s, and WAITS.
+
+    Find Weed Again  -> start a new 360 search (press any time)
+    Stop Rover       -> stop ONLY the rover; camera + YOLO keep running
+    Quit             -> stop everything and force MOSFET OFF
+
+Spins are timed pulses (--spin-pulse-ms 400) so it goes rotate -> stop ->
+rotate. It will not run as one continuous spin.
+
+If the weed is LOST while tracking, it automatically re-scans after 0.8 s
+(--lost-grace) - no button needed. The button is only needed after a full
+spray or when a scan finds nothing.
+
+PyQt6 is required: pip install PyQt6 (already in python\requirements.txt).
+
+
+COMMAND-LINE VERSION (no buttons)
+---------------------------------
+Double-click:
+
+    run_tracker.bat
+
+A black window opens with the live camera. Press q or ESC in the video window
+to stop and quit. If left/right turns feel reversed, use:
+
+    run_tracker_reverse.bat
+
+To preview detections WITHOUT moving the rover:
+
+    run_tracker_preview.bat
+
+
+BOARD IP ADDRESSES
+------------------
+ESP32-CAM (video):   http://192.168.254.112/stream
+ESP32 rover (motor): http://192.168.254.106
+
+If an IP changed after reboot, open Serial Monitor at 115200 for that board,
+read the new IP, and replace it in the .bat files.
+
+
+MANUAL COMMAND (PowerShell)
+---------------------------
+cd "C:\Users\User\Desktop\ICARUTECH PROJECTS\spup 2026\rover\python"
+python weed_tracker.py --url http://192.168.254.112/stream --base-url http://192.168.254.106 --spray
+
+
+USEFUL OPTIONS (add to the python line)
+---------------------------------------
+--reverse-steer        if A/D physical directions are swapped
+--spray                enable spray -> back -> left -> find next sequence
+--spray-once           spray only ONE weed until restart (default: each new weed)
+--spray-ms 3000        spray duration in ms (default 3000)
+--back-ms 1500         backward duration after spray (default 1500)
+--turn-ms 1500         left-turn duration after backing (default 1500)
+--near-area 0.12       VERY near area; higher = drive closer before stopping
+--near-height 0.55     VERY near box height; higher = drive closer before stopping
+--speed 110            motor speed 0-255 (default 110; try 90-130)
+--repeat 0.6           how often movement is re-sent (default 0.6s)
+--ir-threshold 1800    Sharp IR stop distance (0-4095)
+--deadzone 0.08        center band; narrower = must center more strictly
+--predict 0.25         lead steering by this many seconds (stream delay fix)
+--turn-hold 0.7        hold A/D at least this long
+--debug                print every detection offset (use if it still goes forward)
+--scan-seconds 10.0    GUI: how long to spin looking for a weed at startup/button
+--scan-command L       L/R = both wheels opposite (spin in place); A/D = pivot
+--avoid-command S      S = reverse when Sharp IR sees a wall (R/L = spin away)
+--avoid-ms 800         length of each reverse pulse when avoiding
+--spin-pulse-ms 400    each spin pulse in ms (rotate, stop, rotate)
+--lost-grace 0.8       auto re-scan after weed missing this many seconds
+--ir-always-avoid      let obstacles win even if a weed is visible
+--ir-threshold 1800    Sharp IR trigger; lower = detect obstacles farther away
+
+SPRAY SEQUENCE (needs --spray)
+------------------------------
+GUI: rotate 360 until weed -> center -> W forward -> stop only when VERY near:
+
+  1. Spray (MOSFET ON) for 3 seconds
+  2. Backward for 1.5 seconds
+  3. Turn left for 1.5 seconds
+  4. STOP and wait for the "Find Weed Again" button, then scan again
+
+Command-line version auto-searches instead of waiting for a button.
+Each weed gets an ID. Sprayed weeds are remembered and ignored, so the same
+weed is never sprayed twice. By default each NEW weed is sprayed; add
+--spray-once to allow only one spray until the Python script is restarted.
+Pressing q/ESC forces the MOSFET OFF immediately. The firmware also auto-ends
+a timed spray after the requested milliseconds.
+
+--search               turn slowly when no weed is visible
+--dry-run              preview only, no movement
+
+
+SLOW / SAFE MOVEMENT
+--------------------
+The rover now drives only 300 ms at a time (turns 700 ms), then coasts to a
+stop. Python re-sends the command every 0.6 s, so it approaches in small steps
+and cannot build up speed into the weed.
+
+CENTER FIRST: W is only sent when the weed is truly inside the center band.
+Off-center always commands A or D. --predict only helps choose the turn
+direction; it will never mark an off-center weed as centered.
+VERY NEAR: stopping/spraying needs area >= 0.12 OR box height >= 0.55 of the
+frame. A centered weed below both keeps going forward (W).
+--turn-hold keeps A/D active long enough to rotate.
+--deadzone default is 0.08 (was 0.15) for stricter centering.
+
+
+SHARP IR SAFETY (GPIO 12)
+-------------------------
+The rover stops immediately if the Sharp IR sees something too close.
+Check it in /status (sharp_raw, sharp_voltage, ir_blocked, ir_threshold).
+Change it live in a browser, then test with /cmd?c=W&s=110:
+
+http://192.168.254.106/ir?threshold=1200   stop farther away
+http://192.168.254.106/ir?threshold=1800   default
+http://192.168.254.106/ir?threshold=2500   stop very close
+http://192.168.254.106/ir?threshold=4095   safety off
+http://192.168.254.106/ir?invert=1         if your sensor reads LOW when close
+
+Most Sharp sensors give a HIGHER raw value when an object is closer. If yours
+is the opposite, use invert=1.
+
+OBSTACLE -> ROTATE (GUI)
+------------------------
+The GUI checks /status twice a second. If the Sharp reports a wall and no weed
+is visible, it REVERSES using --avoid-command (default S) in --avoid-ms pulses.
+Once the sensor clears it automatically starts a new 360 scan - no button
+press needed. The live sharp_raw is shown on screen. If a weed is visible the
+sensor is ignored (assumed to be the weed), so add --ir-always-avoid if you
+want obstacles to win in that case too.
+
+Tune for your 20-80 cm Sharp: watch sharp_raw in /status at the distance where
+you want the rover to react, then pass that number with --ir-threshold. Lower
+threshold = reacts farther away.
+
+
+MOTOR DIRECTION
+---------------
+Current default: left inverted, right normal (a=1&b=0).
+No re-upload needed to test other combinations:
+
+http://192.168.254.106/invert?a=0&b=0   neither inverted
+http://192.168.254.106/invert?a=0&b=1   right inverted
+http://192.168.254.106/invert?a=1&b=0   left inverted (default)
+http://192.168.254.106/invert?a=1&b=1   both inverted
+
+Test each with /cmd?c=W&s=110 and /cmd?c=S&s=110. /status shows invertA/invertB.
+
+
+QUICK ROVER TEST (browser)
+--------------------------
+http://192.168.254.106/cmd?c=W&s=110   forward
+http://192.168.254.106/cmd?c=A&s=110   left
+http://192.168.254.106/cmd?c=D&s=110   right
+http://192.168.254.106/cmd?c=S&s=110   backward
+http://192.168.254.106/cmd?c=L&s=110   spin LEFT in place (wheels opposite)
+http://192.168.254.106/cmd?c=R&s=110   spin RIGHT in place (wheels opposite)
+http://192.168.254.106/cmd?c=X         stop
+http://192.168.254.106/status          status JSON

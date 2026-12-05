@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.python-version
+*.egg-info/
+
+# YOLO / training artifacts
+runs/
+*.cache
+*.onnx
+*.engine
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Local capture/test output
+~$*
+*.tmp
+*.log
