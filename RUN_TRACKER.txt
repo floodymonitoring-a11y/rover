@@ -26,6 +26,23 @@ INSTALL ON ANOTHER DEVICE (Windows, pip)
 Linux / macOS: use "python3 -m venv .venv" and "source .venv/bin/activate"
 instead. GPU (NVIDIA): replace step 4 with the CUDA index from pytorch.org.
 
+PYTHON ENVIRONMENT USED BY THE .BAT FILES
+----------------------------------------
+The launchers (run_tracker*.bat) call _find_python.bat, which uses the
+Anaconda / Miniconda "base" environment automatically:
+
+    C:\Users\<you>\anaconda3\python.exe
+
+It also puts Anaconda's Library\bin folders on PATH so OpenCV, NumPy and
+PyTorch load correctly. To point it somewhere else, edit _find_python.bat.
+If Anaconda is not found, it falls back to a project .venv, then to the
+"python" on your PATH.
+
+Install the packages into Anaconda base once:
+
+    conda activate base
+    pip install opencv-python requests numpy PyQt6 ultralytics pyserial torch
+
 EASIEST WAY (GUI WITH BUTTON)
 -----------------------------
 Double-click this file in the project folder:

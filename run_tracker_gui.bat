@@ -1,9 +1,8 @@
 @echo off
 title Weed Rover GUI - PyQt6
 cd /d "%~dp0python"
-set "PY=python"
-if exist "%~dp0.venv\Scripts\python.exe" set "PY=%~dp0.venv\Scripts\python.exe"
-if exist "%~dp0python\.venv\Scripts\python.exe" set "PY=%~dp0python\.venv\Scripts\python.exe"
+call "%~dp0_find_python.bat"
+echo Python: %PY%
 echo Starting weed rover GUI...
 echo Camera: http://192.168.4.50/stream
 echo Rover:  http://192.168.4.1
