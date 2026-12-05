@@ -296,7 +296,7 @@ class TrackerWorker(QtCore.QThread):
                 display_cmd = last_command or (args.scan_command if state == STATE_SCAN else "X")
                 overlay = wt.draw_overlay(frame, display_cmd, info,
                                           args.deadzone, latest_target,
-                                          args.aim_offset)
+                                          args.aim_offset, args.near_bottom)
                 self.image_ready.emit(self._to_qimage(overlay))
 
         except Exception as exc:

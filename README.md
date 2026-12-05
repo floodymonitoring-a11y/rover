@@ -264,11 +264,18 @@ Detection confidence defaults to `--conf 0.20` (was 0.35). Lower values find
 more weeds but can produce false positives; raise it with `--conf 0.30` if the
 rover locks onto the ground or leaves.
 
-Near detection deliberately uses strict thresholds so a centered weed still
-gets a chance to drive forward first: area ≥ `--near-area` (default **0.12** of
-the frame) or box height ≥ `--near-height` (default **0.55** of the frame). A
-centered weed below both thresholds keeps getting `W`. Lower those values if
-the rover drives too close before stopping. Sequence durations are set with
+A centered weed is treated as "reached" (stop + spray) when **any** of these is
+true:
+
+- box area ≥ `--near-area` (default **0.06** of the frame), or
+- box height ≥ `--near-height` (default **0.35** of the frame), or
+- the weed's **bottom edge** reaches `--near-bottom` (default **0.88** of the
+  frame height).
+
+The bottom-edge rule is the reliable one: as the rover gets close, the weed
+slides toward the bottom of the frame and gets clipped before the box ever grows
+big enough for the area/height tests, so without it the rover drives past.
+Set `--near-bottom 1.0` to disable it. Sequence durations are set with
 `--spray-ms 3000`, `--back-ms 1500`, and `--turn-ms 1500`. Quitting the script
 always forces the MOSFET OFF via `/spray?on=0`.
 
@@ -348,7 +355,8 @@ still looks wrong.
 the center band. Prediction never turns an off-center weed into a "centered"
 one — it only picks the turn direction. Tune with `--deadzone` (center band,
 default **0.08** — narrower means stricter centering), `--near-area` (default
-0.10), `--predict` (0.25s), `--turn-hold` (0.6s), and `--min-hold` (0.25s).
+0.06), `--near-height` (default 0.35), `--near-bottom` (default 0.88),
+`--predict` (0.25s), `--turn-hold` (0.6s), and `--min-hold` (0.25s).
 `--far-area` is now unused and kept only for old scripts.
 Motor direction can be flipped without re-uploading:
 

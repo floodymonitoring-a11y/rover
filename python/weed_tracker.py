@@ -72,10 +72,16 @@ def parse_args() -> argparse.Namespace:
                         help="Ignore weeds smaller than this fraction of the image")
     parser.add_argument("--far-area", type=float, default=0.0,
                         help="Deprecated/no-op: centering now always happens before forward")
-    parser.add_argument("--near-area", type=float, default=0.12,
-                        help="Stop/spray only when weed is VERY near (area fraction)")
-    parser.add_argument("--near-height", type=float, default=0.55,
-                        help="Also count as very near when box is this tall a fraction of the frame")
+    parser.add_argument("--near-area", type=float, default=0.06,
+                        help="Stop/spray when the weed box covers this fraction of the image "
+                             "(default: 0.06)")
+    parser.add_argument("--near-height", type=float, default=0.35,
+                        help="Also count as very near when the box is this tall a fraction "
+                             "of the frame (default: 0.35)")
+    parser.add_argument("--near-bottom", type=float, default=0.88,
+                        help="Also count as very near when the weed's bottom edge reaches "
+                             "this fraction of the frame height while centered "
+                             "(default: 0.88; set 1.0 to disable)")
     parser.add_argument("--min-hold", type=float, default=0.25,
                         help="Minimum seconds a forward/stop command is held")
     parser.add_argument("--turn-hold", type=float, default=0.7,
@@ -328,6 +334,10 @@ def choose_command(args, frame, boxes, width: int, height: int,
     x1, y1, x2, y2 = (int(v) for v in box.xyxy[0].tolist())
     center_x = (x1 + x2) / 2.0
     height_fraction = max(0, y2 - y1) / float(height)
+    # Bottom edge works as a distance proxy: as the rover gets close, the weed
+    # moves toward the bottom of the frame (and gets clipped) before the box
+    # ever grows enough to pass --near-area / --near-height.
+    bottom_fraction = min(1.0, max(0.0, y2) / float(height))
     raw_offset = center_x / width - 0.5  # -0.5 (far left) .. +0.5 (far right)
     # Shift the target so the SPRAYER lines up, not the camera center. With the
     # sprayer to the right of the camera (positive aim), the weed should sit to
@@ -341,8 +351,12 @@ def choose_command(args, frame, boxes, width: int, height: int,
     # direction, never to pretend an off-center weed is already centered.
     centered_now = abs(aimed_offset) < args.deadzone
 
-    if centered_now and (fraction >= args.near_area or height_fraction >= args.near_height):
-        return "X", f"target reached ({fraction:.3f}, h={height_fraction:.2f})"
+    near_bottom = getattr(args, "near_bottom", 1.0) or 1.0
+    if centered_now and (fraction >= args.near_area
+                         or height_fraction >= args.near_height
+                         or bottom_fraction >= near_bottom):
+        return "X", (f"target reached (area={fraction:.3f}, h={height_fraction:.2f}, "
+                     f"bottom={bottom_fraction:.2f})")
 
     if not centered_now:
         if predicted < -args.deadzone:
@@ -372,7 +386,8 @@ def _corner_brackets(img, x1, y1, x2, y2, color, length, thickness=2):
         cv2.line(img, (x, y), (x, y + dy * length), color, thickness, cv2.LINE_AA)
 
 
-def draw_overlay(frame, cmd: str, info: str, deadzone: float, target=None, aim: float = 0.0):
+def draw_overlay(frame, cmd: str, info: str, deadzone: float, target=None,
+                 aim: float = 0.0, near_bottom: float = 0.0):
     height, width = frame.shape[:2]
     output = frame.copy()
 
@@ -400,6 +415,14 @@ def draw_overlay(frame, cmd: str, info: str, deadzone: float, target=None, aim: 
     cv2.circle(output, (center, cy), 9, magenta, 1, cv2.LINE_AA)
     cv2.line(output, (center - 17, cy), (center + 17, cy), magenta, 1, cv2.LINE_AA)
     cv2.line(output, (center, cy - 17), (center, cy + 17), magenta, 1, cv2.LINE_AA)
+
+    # Close line: when the weed's bottom edge crosses this while centered,
+    # the rover stops and sprays.
+    if 0.0 < near_bottom < 1.0:
+        y_close = int(height * near_bottom)
+        cv2.line(output, (left, y_close), (right, y_close), amber, 1, cv2.LINE_AA)
+        cv2.putText(output, "CLOSE", (left + 4, y_close - 4),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.4, amber, 1, cv2.LINE_AA)
 
     if target is not None:
         x1, y1, x2, y2 = target
@@ -565,7 +588,7 @@ def main() -> None:
 
             cv2.imshow("Weed tracker", draw_overlay(frame, last_command or "X", info,
                                                     args.deadzone, latest_target,
-                                                    args.aim_offset))
+                                                    args.aim_offset, args.near_bottom))
             key = cv2.waitKey(1) & 0xFF
             if key in (ord("q"), 27):
                 break
