@@ -260,22 +260,22 @@ for gentler motion or `--speed 130` if the motors struggle. Turn speed is
 separate and slightly faster (`/turn?value=150` by default); adjust it with
 `/turn?value=` if turns feel too weak or too sharp.
 
-Detection confidence defaults to `--conf 0.20` (was 0.35). Lower values find
-more weeds but can produce false positives; raise it with `--conf 0.30` if the
-rover locks onto the ground or leaves.
+Detection confidence defaults to `--conf 0.35`. Lower it (for example `--conf 0.20`)
+if it misses real weeds; raise it (for example `--conf 0.45`) if it locks onto
+the ground or leaves.
 
-A centered weed is treated as "reached" (stop + spray) when **any** of these is
-true:
+A weed is treated as "reached" (stop + spray) when it is centered and any of
+these is true:
 
 - box area ≥ `--near-area` (default **0.06** of the frame), or
 - box height ≥ `--near-height` (default **0.35** of the frame), or
 - the weed's **bottom edge** reaches `--near-bottom` (default **0.88** of the
   frame height).
 
-The bottom-edge rule is the reliable one: as the rover gets close, the weed
-slides toward the bottom of the frame and gets clipped before the box ever grows
-big enough for the area/height tests, so without it the rover drives past.
-Set `--near-bottom 1.0` to disable it. Sequence durations are set with
+If the weed is already at the bottom of the frame but slightly off-center, the
+rover also stops (instead of turning past it). Otherwise it centers first, then
+goes forward. Set `--near-bottom 1.0` to disable the bottom-edge rule.
+Sequence durations are set with
 `--spray-ms 3000`, `--back-ms 1500`, and `--turn-ms 1500`. Quitting the script
 always forces the MOSFET OFF via `/spray?on=0`.
 

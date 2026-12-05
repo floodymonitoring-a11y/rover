@@ -59,8 +59,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--baud", type=int, default=DEFAULT_BAUD)
     parser.add_argument("--dry-run", action="store_true", help="Preview decisions; send no commands")
     parser.add_argument("--imgsz", type=int, default=160)
-    parser.add_argument("--conf", type=float, default=0.20,
-                        help="YOLO confidence threshold; lower = more detections (default: 0.20)")
+    parser.add_argument("--conf", type=float, default=0.35,
+                        help="YOLO confidence threshold; higher = fewer false detections (default: 0.35)")
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--skip", type=int, default=2, help="Infer every Nth frame")
     parser.add_argument("--device", default="cpu", help="Torch device (cpu or 0 for GPU)")
@@ -352,9 +352,14 @@ def choose_command(args, frame, boxes, width: int, height: int,
     centered_now = abs(aimed_offset) < args.deadzone
 
     near_bottom = getattr(args, "near_bottom", 1.0) or 1.0
-    if centered_now and (fraction >= args.near_area
-                         or height_fraction >= args.near_height
-                         or bottom_fraction >= near_bottom):
+    near_by_size = fraction >= args.near_area or height_fraction >= args.near_height
+    near_by_bottom = bottom_fraction >= near_bottom
+    # Stop when centered and close. Also stop when the weed is already at the
+    # bottom of the frame (very close) even if slightly off-center — otherwise
+    # the rover keeps turning/driving and overshoots.
+    close_enough = centered_now and (near_by_size or near_by_bottom)
+    very_close = near_by_bottom and abs(aimed_offset) < max(args.deadzone * 2.0, 0.16)
+    if close_enough or very_close:
         return "X", (f"target reached (area={fraction:.3f}, h={height_fraction:.2f}, "
                      f"bottom={bottom_fraction:.2f})")
 
@@ -370,6 +375,7 @@ def choose_command(args, frame, boxes, width: int, height: int,
         lead = "" if abs(predicted - aimed_offset) < 0.01 else f" pred={predicted:+.2f}"
         return cmd, f"{side} offset={aimed_offset:+.2f} aim={aim:+.2f}{lead} area={fraction:.3f}"
 
+    # Centered but not close enough yet -> go forward.
     return "W", f"aimed offset={aimed_offset:+.2f} aim={aim:+.2f} area={fraction:.3f}"
 
 
