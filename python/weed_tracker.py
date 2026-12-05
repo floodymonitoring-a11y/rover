@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Center on the largest weed, drive to it, spray, back away, find the next.
 
-Two-board setup:
-  * ESP32-CAM streams MJPEG at --url
+Two-board setup (no external WiFi: the rover is its own access point):
+  * Rover ESP32 is the AP at 192.168.4.1 (SSID "SPUP-Rover")
+  * ESP32-CAM joins that AP at 192.168.4.50 and streams MJPEG at --url
   * Rover ESP32 accepts HTTP commands at --base-url
     /cmd?c=W|A|S|D|X   forward, left, right, reverse, stop
     /cmd?c=P&ms=3000   spray for 3 seconds, then auto-off
@@ -15,8 +16,8 @@ Behavior:
   5. Mark that weed with an ID so it is not sprayed twice, then find another.
 
 Examples:
-    python weed_tracker.py --base-url http://192.168.254.106 --spray
-    python weed_tracker.py --base-url http://192.168.254.106 --spray --spray-once
+    python weed_tracker.py --base-url http://192.168.4.1 --spray
+    python weed_tracker.py --base-url http://192.168.4.1 --spray --spray-once
     python weed_tracker.py --dry-run                 # preview decisions only
 
 Press 'q' or ESC to stop the rover and force the MOSFET off.
@@ -41,8 +42,8 @@ from view_stream import mjpeg_frames
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_MODEL = os.path.join(ROOT, "best.pt")
-DEFAULT_URL = "http://192.168.254.112/stream"
-DEFAULT_BASE_URL = "http://192.168.254.106"   # rover ESP32, not the camera
+DEFAULT_URL = "http://192.168.4.50/stream"     # ESP32-CAM on the rover AP
+DEFAULT_BASE_URL = "http://192.168.4.1"        # rover ESP32 access point
 DEFAULT_BAUD = 115200
 
 

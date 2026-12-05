@@ -15,16 +15,30 @@
     /flash?on=0       -> turn it off
     /flip?h=1&v=0     -> mirror horizontally (h) and/or flip vertically (v)
 
-  Change WIFI_SSID / WIFI_PASSWORD below, upload, then open Serial Monitor
-  at 115200 baud to see the camera's IP address.
+  The camera joins the ROVER'S OWN WiFi access point (created by
+  rover_wifi.ino) and uses a fixed IP, so no external WiFi/router is needed.
+
+  Rover network:  SSID "SPUP-Rover" / password "rover2026"
+  Rover IP:       192.168.4.1
+  Camera IP:      192.168.4.50  (fixed, on the rover AP)
+
+  Upload this sketch to the ESP32-CAM, then open Serial Monitor at 115200.
 */
 
 #include <WiFi.h>
 #include "esp_camera.h"
 
-// ---------------------- WiFi credentials ----------------------
-const char* WIFI_SSID     = "icarutech_2.4g";
-const char* WIFI_PASSWORD = "icarutech@2026";
+// ---------------------- WiFi (rover access point) -------------
+// Must match the AP created by rover_wifi.ino.
+const char* WIFI_SSID     = "SPUP-Rover";
+const char* WIFI_PASSWORD = "rover2026";
+
+// Fixed camera address on the rover's network (safe: rover DHCP hands out
+// 192.168.4.2 - 192.168.4.12 only).
+const IPAddress CAMERA_IP(192, 168, 4, 50);
+const IPAddress CAMERA_GATEWAY(192, 168, 4, 1);
+const IPAddress CAMERA_SUBNET(255, 255, 255, 0);
+const IPAddress CAMERA_DNS(192, 168, 4, 1);
 const uint16_t SERVER_PORT = 80;
 
 // ---------------- AI-Thinker ESP32-CAM pin map -----------------
@@ -227,8 +241,12 @@ void setup() {
 
   WiFi.mode(WIFI_STA);
   WiFi.setSleep(false);          // smoother streaming
+  // Join the rover's access point with a fixed IP.
+  if (!WiFi.config(CAMERA_IP, CAMERA_GATEWAY, CAMERA_SUBNET, CAMERA_DNS)) {
+    Serial.println("[wifi] static IP config failed");
+  }
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  Serial.print("[wifi] connecting");
+  Serial.print("[wifi] connecting to rover AP");
   unsigned long start = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - start < 20000) {
     delay(500);

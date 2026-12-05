@@ -5,7 +5,7 @@ Usage:
     python yolo_view_stream.py
 
 Press 'q' or ESC to quit. The model defaults to ../best.pt (relative to this file)
-and the stream to http://192.168.254.112/stream.
+and the stream to http://192.168.4.50/stream.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from view_stream import mjpeg_frames
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_MODEL = os.path.join(ROOT, "best.pt")
-DEFAULT_URL = "http://192.168.254.112/stream"
+DEFAULT_URL = "http://192.168.4.50/stream"
 
 
 def parse_args() -> argparse.Namespace:

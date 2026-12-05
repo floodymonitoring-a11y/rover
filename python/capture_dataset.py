@@ -26,7 +26,7 @@ import cv2
 from view_stream import mjpeg_frames
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_STREAM_URL = "http://192.168.254.112/stream"
+DEFAULT_STREAM_URL = "http://192.168.4.50/stream"
 MIN_IMAGES = 20
 
 

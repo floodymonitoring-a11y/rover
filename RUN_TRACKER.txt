@@ -68,19 +68,30 @@ To preview detections WITHOUT moving the rover:
     run_tracker_preview.bat
 
 
-BOARD IP ADDRESSES
-------------------
-ESP32-CAM (video):   http://192.168.254.112/stream
-ESP32 rover (motor): http://192.168.254.106
+WIFI NETWORK (NO ROUTER NEEDED)
+-------------------------------
+The rover creates its OWN WiFi access point. The laptop and the ESP32-CAM
+connect directly to it, so you do not need external WiFi anymore.
 
-If an IP changed after reboot, open Serial Monitor at 115200 for that board,
-read the new IP, and replace it in the .bat files.
+    SSID:       SPUP-Rover
+    Password:   rover2026
+    Rover IP:   192.168.4.1     (fixed access point)
+    Camera IP:  192.168.4.50    (fixed, joins the rover AP)
+    Laptop:     192.168.4.x     (automatic)
+
+Connect the laptop to "SPUP-Rover" before running the tracker.
+
+Upload BOTH sketches:
+    rover_wifi/rover_wifi.ino          -> motor ESP32 (creates the AP)
+    esp32cam_camera/esp32cam_camera.ino -> ESP32-CAM (joins the AP)
+
+Change the SSID, password, or IPs at the top of both sketches if you want.
 
 
 MANUAL COMMAND (PowerShell)
 ---------------------------
 cd "C:\Users\User\Desktop\ICARUTECH PROJECTS\spup 2026\rover\python"
-python weed_tracker.py --url http://192.168.254.112/stream --base-url http://192.168.254.106 --spray
+python weed_tracker.py --url http://192.168.4.50/stream --base-url http://192.168.4.1 --spray
 
 
 USEFUL OPTIONS (add to the python line)
@@ -150,11 +161,11 @@ The rover stops immediately if the Sharp IR sees something too close.
 Check it in /status (sharp_raw, sharp_voltage, ir_blocked, ir_threshold).
 Change it live in a browser, then test with /cmd?c=W&s=110:
 
-http://192.168.254.106/ir?threshold=1200   stop farther away
-http://192.168.254.106/ir?threshold=1800   default
-http://192.168.254.106/ir?threshold=2500   stop very close
-http://192.168.254.106/ir?threshold=4095   safety off
-http://192.168.254.106/ir?invert=1         if your sensor reads LOW when close
+http://192.168.4.1/ir?threshold=1200   stop farther away
+http://192.168.4.1/ir?threshold=1800   default
+http://192.168.4.1/ir?threshold=2500   stop very close
+http://192.168.4.1/ir?threshold=4095   safety off
+http://192.168.4.1/ir?invert=1         if your sensor reads LOW when close
 
 Most Sharp sensors give a HIGHER raw value when an object is closer. If yours
 is the opposite, use invert=1.
@@ -178,21 +189,21 @@ MOTOR DIRECTION
 Current default: left inverted, right normal (a=1&b=0).
 No re-upload needed to test other combinations:
 
-http://192.168.254.106/invert?a=0&b=0   neither inverted
-http://192.168.254.106/invert?a=0&b=1   right inverted
-http://192.168.254.106/invert?a=1&b=0   left inverted (default)
-http://192.168.254.106/invert?a=1&b=1   both inverted
+http://192.168.4.1/invert?a=0&b=0   neither inverted
+http://192.168.4.1/invert?a=0&b=1   right inverted
+http://192.168.4.1/invert?a=1&b=0   left inverted (default)
+http://192.168.4.1/invert?a=1&b=1   both inverted
 
 Test each with /cmd?c=W&s=110 and /cmd?c=S&s=110. /status shows invertA/invertB.
 
 
 QUICK ROVER TEST (browser)
 --------------------------
-http://192.168.254.106/cmd?c=W&s=110   forward
-http://192.168.254.106/cmd?c=A&s=110   left
-http://192.168.254.106/cmd?c=D&s=110   right
-http://192.168.254.106/cmd?c=S&s=110   backward
-http://192.168.254.106/cmd?c=L&s=110   spin LEFT in place (wheels opposite)
-http://192.168.254.106/cmd?c=R&s=110   spin RIGHT in place (wheels opposite)
-http://192.168.254.106/cmd?c=X         stop
-http://192.168.254.106/status          status JSON
+http://192.168.4.1/cmd?c=W&s=110   forward
+http://192.168.4.1/cmd?c=A&s=110   left
+http://192.168.4.1/cmd?c=D&s=110   right
+http://192.168.4.1/cmd?c=S&s=110   backward
+http://192.168.4.1/cmd?c=L&s=110   spin LEFT in place (wheels opposite)
+http://192.168.4.1/cmd?c=R&s=110   spin RIGHT in place (wheels opposite)
+http://192.168.4.1/cmd?c=X         stop
+http://192.168.4.1/status          status JSON

@@ -2,8 +2,14 @@
   SEPARATE WIFI ROVER CONTROLLER (ESP32)
 
   This sketch runs on the SECOND ESP32 that drives the motors.
-  The ESP32-CAM keeps running esp32cam_camera.ino and streams video over WiFi.
+  The rover is its OWN WiFi access point (no external router needed). The
+  laptop and the ESP32-CAM (esp32cam_camera.ino) connect directly to it.
   Python (weed_tracker.py) sends commands to this board over HTTP.
+
+  Rover network:  SSID "SPUP-Rover" / password "rover2026"
+  Rover IP:       192.168.4.1   (fixed)
+  Camera IP:      192.168.4.50  (fixed, set in esp32cam_camera.ino)
+  Laptop:         gets 192.168.4.x automatically (DHCP)
 
   Board: ESP32 Dev Module
   Upload Speed: 115200
@@ -38,9 +44,14 @@
 
 #include <WiFi.h>
 
-// ---------------------- WiFi credentials ----------------------
-const char* WIFI_SSID     = "icarutech_2.4g";
-const char* WIFI_PASSWORD = "icarutech@2026";
+// ---------------------- WiFi access point ---------------------
+// The rover creates its own network. The laptop and the ESP32-CAM join it,
+// so the rover works anywhere with no external WiFi/router.
+const char* AP_SSID     = "SPUP-Rover";        // network name (2.4 GHz)
+const char* AP_PASSWORD = "rover2026";         // must be at least 8 characters
+const IPAddress AP_IP(192, 168, 4, 1);         // fixed rover address
+const IPAddress AP_GATEWAY(192, 168, 4, 1);
+const IPAddress AP_SUBNET(255, 255, 255, 0);
 const uint16_t SERVER_PORT = 80;
 
 // ---------------------- Pin map -------------------------------
@@ -441,7 +452,7 @@ void handleStatus(WiFiClient& client) {
   int raw = readSharpRaw();
   float voltage = raw * (3.3 / 4095.0);
   String body = "{";
-  body += "\"ip\":\"" + WiFi.localIP().toString() + "\",";
+  body += "\"ip\":\"" + WiFi.softAPIP().toString() + "\",";
   body += "\"cmd\":\"" + String(currentCommand) + "\",";
   body += "\"speed\":" + String(motorSpeed) + ",";
   body += "\"turn_speed\":" + String(turnSpeed) + ",";
@@ -579,24 +590,24 @@ void setup() {
   analogReadResolution(12);
   analogSetPinAttenuation(SHARP_PIN, ADC_11db);
 
-  WiFi.mode(WIFI_STA);
+  // Start our own access point with a fixed IP (192.168.4.1).
+  WiFi.mode(WIFI_AP);
   WiFi.setSleep(false);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  Serial.print("[wifi] connecting");
-  unsigned long start = millis();
-  while (WiFi.status() != WL_CONNECTED && millis() - start < 20000) {
-    delay(500);
-    Serial.print(".");
+  if (!WiFi.softAPConfig(AP_IP, AP_GATEWAY, AP_SUBNET)) {
+    Serial.println("[wifi] softAPConfig failed");
   }
-  if (WiFi.status() != WL_CONNECTED) {
-    Serial.println("\n[wifi] failed -> restarting");
+  if (!WiFi.softAP(AP_SSID, AP_PASSWORD)) {
+    Serial.println("\n[wifi] softAP failed -> restarting");
     ESP.restart();
   }
+  delay(200);
 
   Serial.println();
-  Serial.print("[wifi] connected, IP: ");
-  Serial.println(WiFi.localIP());
-  Serial.printf("[http] http://%s/cmd?c=W\n", WiFi.localIP().toString().c_str());
+  Serial.print("[wifi] access point: ");
+  Serial.println(AP_SSID);
+  Serial.print("[wifi] rover IP: ");
+  Serial.println(WiFi.softAPIP());
+  Serial.printf("[http] http://%s/cmd?c=W\n", WiFi.softAPIP().toString().c_str());
 
   server.begin();
   server.setNoDelay(true);

@@ -3,7 +3,7 @@
 
 Usage:
     pip install -r requirements.txt
-    python view_stream.py --url http://192.168.254.112:80/stream
+    python view_stream.py --url http://192.168.4.50:80/stream
 
 Press 'q' or ESC to quit. Use --record to save the feed to an AVI file.
 If the image is mirrored/upside down, try --flip h, --flip v, or --flip both.
@@ -25,8 +25,8 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Display an ESP32-CAM MJPEG stream")
     parser.add_argument(
         "--url",
-        default="http://192.168.254.112/stream",
-        help="Full stream URL (default: http://192.168.254.112/stream)",
+        default="http://192.168.4.50/stream",
+        help="Full stream URL (default: http://192.168.4.50/stream)",
     )
     parser.add_argument("--width", type=int, default=0, help="Resize to this width (0 = native)")
     parser.add_argument("--record", default="", help="Optional output .avi file")

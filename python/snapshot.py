@@ -2,7 +2,7 @@
 """Grab a single JPEG from the ESP32-CAM.
 
 Usage:
-    python snapshot.py --url http://192.168.254.112/capture --out shot.jpg
+    python snapshot.py --url http://192.168.4.50/capture --out shot.jpg
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import requests
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Save one frame from an ESP32-CAM")
-    parser.add_argument("--url", default="http://192.168.254.112/capture")
+    parser.add_argument("--url", default="http://192.168.4.50/capture")
     parser.add_argument("--out", default="snapshot.jpg")
     args = parser.parse_args()
 

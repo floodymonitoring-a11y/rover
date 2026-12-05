@@ -31,15 +31,32 @@ You just need:
 
 1. Install the ESP32 board package in Arduino IDE (**Tools → Board → Boards Manager → esp32**).
 2. Open `esp32cam_camera/esp32cam_camera.ino`.
-3. The WiFi credentials are already set to `icarutech_2.4g` / `icarutech@2026`.
-   If the network changes, edit these two lines at the top of the sketch:
+3. Upload **both** sketches — this setup needs no external WiFi/router:
+
+   | Board | Sketch |
+   |---|---|
+   | Motor ESP32 (rover) | `rover_wifi/rover_wifi.ino` |
+   | ESP32-CAM (video) | `esp32cam_camera/esp32cam_camera.ino` |
+
+   The rover creates its own WiFi network. Defaults at the top of the sketches:
 
    ```cpp
-   const char* WIFI_SSID     = "icarutech_2.4g";
-   const char* WIFI_PASSWORD = "icarutech@2026";
+   const char* AP_SSID     = "SPUP-Rover";
+   const char* AP_PASSWORD = "rover2026";
    ```
 
-4. Board settings:
+   Fixed addresses (no DHCP guessing):
+
+   | Device | Address |
+   |---|---|
+   | Rover (access point) | `192.168.4.1` |
+   | ESP32-CAM | `192.168.4.50` |
+   | Laptop | `192.168.4.x` automatically |
+
+4. Connect the **laptop** to the **`SPUP-Rover`** WiFi network (password
+   `rover2026`). It gets `192.168.4.x` automatically.
+
+5. Camera board settings:
 
    | Setting | Value |
    |---|---|
@@ -48,15 +65,19 @@ You just need:
    | Upload Speed | 921600 (drop to 115200 if upload fails) |
    | Partition Scheme | Default |
 
-5. Upload, then open **Serial Monitor at 115200 baud**. You'll see:
+6. Upload, then open **Serial Monitor at 115200 baud**. You'll see:
 
    ```
-   [wifi] connected, IP: 192.168.254.112
-   [http] stream: http://192.168.254.112/stream
+   [wifi] access point: SPUP-Rover
+   [wifi] rover IP: 192.168.4.1
+   [wifi] connected to rover AP
+   [wifi] connected, IP: 192.168.4.50
+   [http] stream: http://192.168.4.50/stream
    ```
 
-   Use that IP in the next step. You can also paste `http://<ip>/stream` into a browser
-   to test before involving Python.
+   You can paste `http://192.168.4.50/stream` into a browser to test before
+   involving Python. To change the SSID, password, or addresses, edit the
+   constants at the top of both sketches.
 
 > If camera init fails, try the official `File → Examples → ESP32 Camera → CameraWebServer`
 > example (select `CAMERA_MODEL_AI_THINKER`) to confirm the hardware. The Python scripts
@@ -72,7 +93,7 @@ pip install -r requirements.txt
 ## 4. Run the live viewer
 
 ```powershell
-python view_stream.py --url http://192.168.254.112/stream
+python view_stream.py --url http://192.168.4.50/stream
 ```
 
 Press **q** or **ESC** to quit. Optional extras:
@@ -88,7 +109,7 @@ python view_stream.py --url http://<ip>/stream --record rover.avi
 Single snapshot:
 
 ```powershell
-python snapshot.py --url http://192.168.254.112/capture --out shot.jpg
+python snapshot.py --url http://192.168.4.50/capture --out shot.jpg
 ```
 
 ## 5. YOLO detection on the live feed
@@ -226,9 +247,9 @@ cd "C:\Users\User\Desktop\ICARUTECH PROJECTS\spup 2026\rover"
 
 ```powershell
 cd "C:\Users\User\Desktop\ICARUTECH PROJECTS\spup 2026\rover\python"
-python weed_tracker.py --url http://192.168.254.112/stream --base-url http://192.168.254.106
-python weed_tracker.py --url http://192.168.254.112/stream --base-url http://192.168.254.106 --speed 110 --repeat 0.6
-python weed_tracker.py --dry-run --url http://192.168.254.112/stream --base-url http://192.168.254.106
+python weed_tracker.py --url http://192.168.4.50/stream --base-url http://192.168.4.1
+python weed_tracker.py --url http://192.168.4.50/stream --base-url http://192.168.4.1 --speed 110 --repeat 0.6
+python weed_tracker.py --dry-run --url http://192.168.4.50/stream --base-url http://192.168.4.1
 ```
 
 `--base-url` must be the **rover IP**, not the camera IP. `--speed` (0-255,
@@ -298,10 +319,10 @@ than the threshold (default raw `1800`, higher = closer on most Sharp sensors).
 Check `/status` for `sharp_raw` and `ir_blocked`. Change it live with:
 
 ```
-http://192.168.254.106/ir?threshold=1200   farther stop
-http://192.168.254.106/ir?threshold=2500   closer stop
-http://192.168.254.106/ir?threshold=4095   safety off
-http://192.168.254.106/ir?invert=1         if your sensor reads LOW when close
+http://192.168.4.1/ir?threshold=1200   farther stop
+http://192.168.4.1/ir?threshold=2500   closer stop
+http://192.168.4.1/ir?threshold=4095   safety off
+http://192.168.4.1/ir?invert=1         if your sensor reads LOW when close
 ```
 
 Or set it from Python with `--ir-threshold 1800`.
@@ -332,10 +353,10 @@ default **0.08** — narrower means stricter centering), `--near-area` (default
 Motor direction can be flipped without re-uploading:
 
 ```
-http://192.168.254.106/invert?a=1&b=0   only left inverted (current default)
-http://192.168.254.106/invert?a=0&b=0   neither inverted
-http://192.168.254.106/invert?a=0&b=1   only right inverted
-http://192.168.254.106/invert?a=1&b=1   both inverted
+http://192.168.4.1/invert?a=1&b=0   only left inverted (current default)
+http://192.168.4.1/invert?a=0&b=0   neither inverted
+http://192.168.4.1/invert?a=0&b=1   only right inverted
+http://192.168.4.1/invert?a=1&b=1   both inverted
 ```
 
 Use `/cmd?c=W&s=140` after each change and pick the combination where both
