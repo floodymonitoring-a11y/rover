@@ -26,7 +26,7 @@
     /spray?on=0       force MOSFET OFF (used when tracker quits)
     /cmd?c=S&ms=1500  drive backward for 1.5 seconds
     /speed?value=200  change drive motor speed only
-    /turn?value=200   change turn speed for A/D/L/R only
+    /turn?value=180   change turn speed for A/D/L/R only
     /invert?a=1&b=1   flip motor direction (a=left, b=right, 1=inverted)
     /ir?threshold=1800  Sharp IR stop distance (higher = closer on most sensors)
     /status           JSON status (command, speed, turn speed, Sharp IR, IR block, MOSFET)
@@ -76,7 +76,7 @@ const uint16_t SERVER_PORT = 80;
 const uint32_t PWM_FREQUENCY = 2000;   // Hz
 const uint8_t  PWM_RESOLUTION = 8;     // duty 0-255
 int motorSpeed = 110;                  // forward/reverse speed (0-255)
-int turnSpeed  = 200;                  // rotation speed: faster than drive (0-255)
+int turnSpeed  = 180;                  // rotation speed: a bit faster than drive (0-255)
 int leftDuty = 0;
 int rightDuty = 0;
 
@@ -496,8 +496,8 @@ void handleIndex(WiFiClient& client) {
   <p>
     Turn speed (A/D/L/R):
     <a href="/turn?value=150">150</a> |
-    <a href="/turn?value=200">200</a> |
-    <a href="/turn?value=255">255</a>
+    <a href="/turn?value=180">180</a> |
+    <a href="/turn?value=200">200</a>
   </p>
   <p>
     Motor direction (a=left, b=right):<br>
