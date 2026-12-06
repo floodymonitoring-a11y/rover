@@ -270,9 +270,9 @@ the ground or leaves.
 A weed is treated as "reached" (stop + spray) when it is centered and any of
 these is true:
 
-- box area ≥ `--near-area` (default **0.12** of the frame), or
-- box height ≥ `--near-height` (default **0.50** of the frame), or
-- the weed's **bottom edge** reaches `--near-bottom` (default **0.96** of the
+- box area ≥ `--near-area` (default **0.11** of the frame), or
+- box height ≥ `--near-height` (default **0.48** of the frame), or
+- the weed's **bottom edge** reaches `--near-bottom` (default **0.95** of the
   frame height).
 
 If the weed is already at the bottom of the frame but slightly off-center, the
@@ -358,7 +358,7 @@ still looks wrong.
 the center band. Prediction never turns an off-center weed into a "centered"
 one — it only picks the turn direction. Tune with `--deadzone` (center band,
 default **0.08** — narrower means stricter centering), `--near-area` (default
-0.12), `--near-height` (default 0.50), `--near-bottom` (default 0.96),
+0.11), `--near-height` (default 0.48), `--near-bottom` (default 0.95),
 `--predict` (0.25s), `--turn-hold` (0.6s), and `--min-hold` (0.25s).
 `--far-area` is now unused and kept only for old scripts.
 Motor direction can be flipped without re-uploading:

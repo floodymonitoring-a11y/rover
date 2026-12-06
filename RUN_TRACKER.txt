@@ -121,9 +121,9 @@ USEFUL OPTIONS (add to the python line)
 --spray-ms 3000        spray duration in ms (default 3000)
 --back-ms 1500         backward duration after spray (default 1500)
 --turn-ms 1500         left-turn duration after backing (default 1500)
---near-area 0.12       stop/spray when the box covers this much of the frame
---near-height 0.50     stop/spray when the box is this tall in the frame
---near-bottom 0.96     stop/spray when the weed's bottom edge reaches this
+--near-area 0.11       stop/spray when the box covers this much of the frame
+--near-height 0.48     stop/spray when the box is this tall in the frame
+--near-bottom 0.95     stop/spray when the weed's bottom edge reaches this
                        height while centered (1.0 = disable)
 --speed 110            motor speed 0-255 (default 110; try 90-130)
 --repeat 0.6           how often movement is re-sent (default 0.6s)
