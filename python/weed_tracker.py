@@ -72,16 +72,16 @@ def parse_args() -> argparse.Namespace:
                         help="Ignore weeds smaller than this fraction of the image")
     parser.add_argument("--far-area", type=float, default=0.0,
                         help="Deprecated/no-op: centering now always happens before forward")
-    parser.add_argument("--near-area", type=float, default=0.11,
+    parser.add_argument("--near-area", type=float, default=0.09,
                         help="Stop/spray when the weed box covers this fraction of the image "
-                             "(default: 0.11)")
-    parser.add_argument("--near-height", type=float, default=0.48,
+                             "(default: 0.09)")
+    parser.add_argument("--near-height", type=float, default=0.42,
                         help="Also count as very near when the box is this tall a fraction "
-                             "of the frame (default: 0.48)")
-    parser.add_argument("--near-bottom", type=float, default=0.95,
+                             "of the frame (default: 0.42)")
+    parser.add_argument("--near-bottom", type=float, default=0.92,
                         help="Also count as very near when the weed's bottom edge reaches "
                              "this fraction of the frame height while centered "
-                             "(default: 0.95; set 1.0 to disable)")
+                             "(default: 0.92; set 1.0 to disable)")
     parser.add_argument("--min-hold", type=float, default=0.25,
                         help="Minimum seconds a forward/stop command is held")
     parser.add_argument("--turn-hold", type=float, default=0.7,
