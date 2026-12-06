@@ -260,7 +260,7 @@ default 110) controls drive speed; `--repeat` (seconds, default 0.6) controls ho
 often an unchanged movement is re-sent. The rover drives only in **300 ms bursts**
 then coasts to a stop, so it cannot build up speed into a weed. Use `--speed 90`
 for gentler motion or `--speed 130` if the motors struggle. Turn speed is
-separate and slightly faster (`/turn?value=150` by default); adjust it with
+separate and faster (`/turn?value=200` by default); adjust it with
 `/turn?value=` if turns feel too weak or too sharp.
 
 Detection confidence defaults to `--conf 0.35`. Lower it (for example `--conf 0.20`)
@@ -305,7 +305,7 @@ left). If the band is on the wrong side, use the opposite sign, e.g.
 For an in-place spin (both wheels opposite directions, no forward travel) use
 `/cmd?c=L` or `/cmd?c=R`. `A`/`D` remain one-wheel pivot turns used for
 steering toward a weed. Turns run a little faster than the drive speed by
-default (`/turn?value=150`) so rotation is quicker without being abrupt.
+default (`/turn?value=200`) so rotation is quicker without being abrupt.
 
 ### Sharp IR obstacle avoidance (GUI)
 
@@ -350,7 +350,7 @@ extrapolates the weed's sideways motion so a turn starts before it leaves the
 center band, and `--turn-hold` (default 0.6s) keeps `A`/`D` active long enough
 to actually rotate. The rover firmware keeps the inside wheel stopped during a
 turn, so `A`/`D` are clear pivots (forward pulses stay at 300 ms, turn pulses
-are 700 ms). Turn speed is slightly higher than drive speed (`/turn?value=150`
+are 700 ms). Turn speed is faster than drive speed (`/turn?value=200`
 by default). Run with `--debug` to print every detection offset if steering
 still looks wrong.
 
