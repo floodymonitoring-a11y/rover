@@ -78,10 +78,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--near-height", type=float, default=0.45,
                         help="Also count as very near when the box is this tall a fraction "
                              "of the frame (default: 0.45)")
-    parser.add_argument("--near-bottom", type=float, default=0.93,
+    parser.add_argument("--near-bottom", type=float, default=0.925,
                         help="Also count as very near when the weed's bottom edge reaches "
                              "this fraction of the frame height while centered "
-                             "(default: 0.93; set 1.0 to disable)")
+                             "(default: 0.925; set 1.0 to disable)")
     parser.add_argument("--min-hold", type=float, default=0.25,
                         help="Minimum seconds a forward/stop command is held")
     parser.add_argument("--turn-hold", type=float, default=0.7,

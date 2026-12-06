@@ -272,7 +272,7 @@ these is true:
 
 - box area ≥ `--near-area` (default **0.10** of the frame), or
 - box height ≥ `--near-height` (default **0.45** of the frame), or
-- the weed's **bottom edge** reaches `--near-bottom` (default **0.93** of the
+- the weed's **bottom edge** reaches `--near-bottom` (default **0.925** of the
   frame height).
 
 If the weed is already at the bottom of the frame but slightly off-center, the
@@ -358,7 +358,7 @@ still looks wrong.
 the center band. Prediction never turns an off-center weed into a "centered"
 one — it only picks the turn direction. Tune with `--deadzone` (center band,
 default **0.08** — narrower means stricter centering), `--near-area` (default
-0.10), `--near-height` (default 0.45), `--near-bottom` (default 0.93),
+0.10), `--near-height` (default 0.45), `--near-bottom` (default 0.925),
 `--predict` (0.25s), `--turn-hold` (0.6s), and `--min-hold` (0.25s).
 `--far-area` is now unused and kept only for old scripts.
 Motor direction can be flipped without re-uploading:

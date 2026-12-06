@@ -123,7 +123,7 @@ USEFUL OPTIONS (add to the python line)
 --turn-ms 1500         left-turn duration after backing (default 1500)
 --near-area 0.10       stop/spray when the box covers this much of the frame
 --near-height 0.45     stop/spray when the box is this tall in the frame
---near-bottom 0.93     stop/spray when the weed's bottom edge reaches this
+--near-bottom 0.925    stop/spray when the weed's bottom edge reaches this
                        height while centered (1.0 = disable)
 --speed 110            motor speed 0-255 (default 110; try 90-130)
 --repeat 0.6           how often movement is re-sent (default 0.6s)
