@@ -60,7 +60,9 @@ turns left 1.5 s, and WAITS.
     Quit             -> stop everything and force MOSFET OFF
 
 Spins are timed pulses (--spin-pulse-ms 400) so it goes rotate -> stop ->
-rotate. It will not run as one continuous spin.
+rotate. It will not run as one continuous spin. A search is counted in pulses
+(--scan-pulses 10), so a slow YOLO cannot cut the 360 short; --scan-seconds 20
+is only a safety cap.
 
 If the weed is LOST while tracking, it automatically re-scans after 0.8 s
 (--lost-grace) - no button needed. The button is only needed after a full
@@ -130,7 +132,8 @@ USEFUL OPTIONS (add to the python line)
 --predict 0.25         lead steering by this many seconds (stream delay fix)
 --turn-hold 0.7        hold A/D at least this long
 --debug                print every detection offset (use if it still goes forward)
---scan-seconds 10.0    GUI: how long to spin looking for a weed at startup/button
+--scan-pulses 10       GUI: number of spin pulses per 360 search (0 = time only)
+--scan-seconds 20.0    GUI: safety time cap for the scan (pulses normally finish first)
 --scan-command L       L/R = both wheels opposite (spin in place); A/D = pivot
 --avoid-command S      S = reverse when Sharp IR sees a wall (R/L = spin away)
 --avoid-ms 800         length of each reverse pulse when avoiding

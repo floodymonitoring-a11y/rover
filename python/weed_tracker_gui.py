@@ -110,6 +110,7 @@ class TrackerWorker(QtCore.QThread):
 
             state = STATE_SCAN
             scan_start = time.time()
+            scan_pulses = 0
             sequence = []
             sequence_index = 0
             sequence_end = 0.0
@@ -152,6 +153,7 @@ class TrackerWorker(QtCore.QThread):
                     self._find_requested = False
                     state = STATE_SCAN
                     scan_start = now
+                    scan_pulses = 0
                     sequence = []
                     last_command = None
                     last_send = now
@@ -201,6 +203,7 @@ class TrackerWorker(QtCore.QThread):
                         if not obstacle:
                             state = STATE_SCAN
                             scan_start = now
+                            scan_pulses = 0
                             last_command = None
                             self._send("X")
                             self._status(STATE_SCAN, "obstacle cleared, scanning")
@@ -219,23 +222,37 @@ class TrackerWorker(QtCore.QThread):
                                      f"obstacle detected, sharp raw={sharp_raw}")
 
                     if state == STATE_SCAN:
-                        info = f"scan {now - scan_start:.1f}/{args.scan_seconds:.1f}s"
+                        # Count pulses instead of relying only on time: slow
+                        # inference would otherwise expire the timer after only
+                        # a few pulses, so the 360 search ends early.
+                        pulse_goal = max(0, args.scan_pulses)
+                        pulse_done = pulse_goal > 0 and scan_pulses >= pulse_goal
+                        time_done = now - scan_start >= args.scan_seconds
+                        if pulse_goal > 0:
+                            info = (f"scan {scan_pulses}/{pulse_goal} pulses "
+                                    f"({now - scan_start:.0f}s)")
+                        else:
+                            info = (f"scan {now - scan_start:.1f}/"
+                                    f"{args.scan_seconds:.1f}s")
                         if active_boxes and not cmd_info.startswith("weed too small"):
                             state = STATE_TRACK
                             last_command = None
                             lost_since = None
                             self._send("X")
                             self._status(STATE_TRACK, "weed found")
-                        elif now - scan_start >= args.scan_seconds:
+                        elif pulse_done or time_done:
                             state = STATE_WAIT
                             self._send("X")
-                            self._status(STATE_WAIT, "no weed - press Find Weed Again")
+                            done = "full 360 done" if pulse_done else "time limit"
+                            self._status(STATE_WAIT,
+                                         f"no weed ({done}) - press Find Weed Again")
                         elif now - last_send >= args.repeat:
                             # L/R make both wheels run in opposite directions.
                             # Use a short timed pulse so it rotates, STOPS, rotates.
                             self._send(args.scan_command, args.spin_pulse_ms)
                             last_command = args.scan_command
                             last_send = now
+                            scan_pulses += 1
 
                     elif state == STATE_TRACK:
                         info = cmd_info
@@ -247,6 +264,7 @@ class TrackerWorker(QtCore.QThread):
                             if now - lost_since >= args.lost_grace:
                                 state = STATE_SCAN
                                 scan_start = now
+                                scan_pulses = 0
                                 last_command = None
                                 last_send = now
                                 lost_since = None

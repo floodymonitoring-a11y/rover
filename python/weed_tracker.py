@@ -91,8 +91,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--predict", type=float, default=0.25,
                         help="Seconds of motion to predict, compensating stream delay (default: 0.25)")
     parser.add_argument("--search", action="store_true", help="Turn slowly when no weed is visible")
-    parser.add_argument("--scan-seconds", type=float, default=10.0,
-                        help="GUI: max seconds to spin looking for the first weed (default: 10)")
+    parser.add_argument("--scan-seconds", type=float, default=20.0,
+                        help="GUI: safety cap in seconds while spinning for a weed "
+                             "(default: 20; --scan-pulses normally ends the scan first)")
+    parser.add_argument("--scan-pulses", type=int, default=10,
+                        help="GUI: number of spin pulses per 360 search, so a slow "
+                             "YOLO cannot cut the scan short (default: 10; 0 = time only)")
     parser.add_argument("--scan-command", choices=["L", "R", "A", "D"], default="L",
                         help="GUI: L/R spin in place with opposite wheels (default L); A/D pivot")
     parser.add_argument("--avoid-command", choices=["S", "L", "R", "A", "D"], default="S",

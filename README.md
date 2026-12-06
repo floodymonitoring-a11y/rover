@@ -212,9 +212,11 @@ telemetry (command, IR reading, lock state), an event log, and controls.
 
 - **Find Weed Again** — **spins in place** (both wheels turn in opposite
   directions, command `L`) until a weed appears, then centers, approaches,
-  sprays, backs up, turns left and waits again. Press it any time to restart
-  the search. Use `--scan-command R` to spin the other way, or `A`/`D` for the
-  old one-wheel pivot.
+  sprays, backs up, turns left and waits again. A search is counted in
+  `--scan-pulses` pulses (default 10 = one full turn) so slow inference cannot
+  cut the 360 short. Press it any time to restart the search. Use
+  `--scan-command R` to spin the other way, or `A`/`D` for the old one-wheel
+  pivot.
 - **Stop Rover** — halts the rover **only**. The camera and YOLO detection keep
   running and the video stays live. Press Find Weed Again to resume.
 - **EXIT** — ends everything, stops the rover and forces the MOSFET off.
@@ -234,9 +236,10 @@ grace period prevents a single YOLO dropout from restarting the scan.
 
 On startup the GUI immediately starts the 360° scan. After each spray it goes
 backward, turns left, then **waits for the Find Weed Again button** instead of
-searching automatically. Scan duration is capped by `--scan-seconds` (default
-10 s); if nothing is found it waits for the button. Requires `PyQt6` (see
-`python/requirements.txt`).
+searching automatically. A search runs `--scan-pulses` spin pulses (default
+**10**, i.e. one full turn), so slow YOLO inference cannot cut the scan short;
+`--scan-seconds` (default 20 s) is only a safety cap. If nothing is found it
+waits for the button. Requires `PyQt6` (see `python/requirements.txt`).
 
 ```powershell
 cd "C:\Users\User\Desktop\ICARUTECH PROJECTS\spup 2026\rover"
